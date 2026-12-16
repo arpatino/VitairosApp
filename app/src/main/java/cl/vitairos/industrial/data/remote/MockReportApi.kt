@@ -17,9 +17,6 @@ import java.net.URL
 class MockReportApi : ReportRemoteDataSource {
 
     companion object {
-        // Switch para activar/desactivar simulación de fallo y probar los reintentos (5s, 15s, 30s)
-        var simulateFailure: Boolean = false
-
         // Endpoint de la API Mock alojada en Vercel
         var vercelApiUrl: String = "https://vitairos-api.vercel.app/api/reports"
 
@@ -40,12 +37,6 @@ class MockReportApi : ReportRemoteDataSource {
     }
 
     override suspend fun upload(request: ReportUploadRequest): ReportUploadResponse = withContext(Dispatchers.IO) {
-        if (simulateFailure) {
-            lastConnectionStatus = "Fallo simulado activado para probar reintentos exponenciales (Backoff)"
-            lastSyncInCloud = false
-            throw IllegalStateException("Fallo simulado de conexión con servidor VITAIROS (Backoff activado)")
-        }
-
         if (useVercelCloud) {
             try {
                 lastConnectionStatus = "Despachando a Vercel: $vercelApiUrl..."
